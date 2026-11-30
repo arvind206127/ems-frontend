@@ -1,34 +1,52 @@
+
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+// Backend API URL
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  'https://ems-backend-1-xbx7.onrender.com/api';
 
+// Axios Instance
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_URL.replace(/\/+$/, ''),
   headers: {
     'Content-Type': 'application/json',
   },
   withCredentials: true,
 });
 
+// Request Interceptor
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('ems_token');
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    return Promise.reject(error);
+  }
 );
 
+// Response Interceptor
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    return response;
+  },
   (error) => {
-    if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {
+    if (
+      error.response?.status === 401 &&
+      !window.location.pathname.includes('/login')
+    ) {
       localStorage.removeItem('ems_token');
       localStorage.removeItem('ems_user');
+
       window.location.href = '/login';
     }
+
     return Promise.reject(error);
   }
 );
