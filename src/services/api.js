@@ -1,14 +1,19 @@
 
 import axios from 'axios';
 
-// Backend API URL
-const API_URL =
+// Backend API URL (normalize trailing slashes and ensure /api suffix)
+const rawApiUrl = (
   import.meta.env.VITE_API_URL ||
-  'https://ems-backend-1-xbx7.onrender.com/api';
+  'https://ems-backend-1-xbx7.onrender.com/api'
+)
+  .trim()
+  .replace(/\/+$/, '');
+
+const API_URL = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
 // Axios Instance
 const api = axios.create({
-  baseURL: API_URL.replace(/\/+$/, ''),
+  baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
